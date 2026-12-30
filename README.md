@@ -1,66 +1,247 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FlipPlay API — Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**FlipPlay API** adalah *backend* (REST API) dari aplikasi FlipPlay, sebuah aplikasi katalog media berisi *series* dan *movie* yang dibuat sebagai tugas kuliah. Backend ini bertanggung jawab penuh atas penyediaan data, autentikasi pengguna, pengelolaan katalog media, serta koleksi/progress menonton milik setiap pengguna.
 
-## About Laravel
+> **Penting:** Repository ini **hanya berisi backend**. Antarmuka pengguna (frontend) berada di repository terpisah: **[flipplay-fe](https://github.com/RadyaI/flipplay-fe)**. Untuk menjalankan aplikasi FlipPlay secara utuh, jalankan kedua repository ini secara bersamaan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Repository Terkait
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Bagian | Repository | Keterangan |
+| --- | --- | --- |
+| Backend (repository ini) | [RadyaI/flipplay-api](https://github.com/RadyaI/flipplay-api) | REST API berbasis Laravel |
+| Frontend | [RadyaI/flipplay-fe](https://github.com/RadyaI/flipplay-fe) | Tampilan aplikasi FlipPlay |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```text
+Frontend (flipplay-fe)
+        │  HTTP JSON + token JWT (Bearer)
+        ▼
+Backend / API ini (Laravel)
+        │
+        ▼
+Database MySQL + penyimpanan thumbnail (storage)
+```
 
-## Learning Laravel
+## Fitur
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Autentikasi JWT** — register, login, melihat profil sendiri (`me`), dan logout.
+- **Katalog media** — daftar media dengan pencarian berdasarkan judul dan *pagination* (10 item per halaman), serta detail media. Endpoint ini bersifat publik.
+- **Koleksi pengguna** — setiap pengguna dapat menambahkan media ke koleksinya, menghapusnya, dan memperbarui progress menonton (`watched_episodes`, hanya untuk *series*).
+- **Pengelolaan media oleh creator** — pengguna dengan role `creator` dapat membuat, mengubah, dan menghapus media, termasuk mengunggah *thumbnail* (format JPG/JPEG/PNG/WebP, maksimal 10 MB).
+- **Pengelolaan pengguna oleh creator** — pengguna dengan role `creator` dapat melihat, membuat, mengubah, dan menghapus data pengguna.
+- **Pembatasan akses berdasarkan role** — register selalu menghasilkan role `user` (tidak mungkin mendaftar sebagai creator); role `creator` hanya dapat diberikan melalui *seeder*/basis data.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Teknologi yang Digunakan
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Teknologi | Kegunaan |
+| --- | --- |
+| PHP ^8.2 | Bahasa pemrograman |
+| Laravel 12 | Framework backend |
+| `php-open-source-saver/jwt-auth` | Autentikasi berbasis JSON Web Token (JWT) |
+| MySQL | Basis data (`flipplay_api`) |
+| Laravel Storage (disk `public`) | Penyimpanan file thumbnail media |
 
-## Laravel Sponsors
+## Prasyarat
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Sebelum menjalankan project ini, pastikan perangkat lunak berikut sudah terpasang:
 
-### Premium Partners
+- PHP minimal versi 8.2 beserta ekstensi yang dibutuhkan Laravel
+- Composer
+- MySQL (atau MariaDB)
+- Git
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Cara Menjalankan
 
-## Contributing
+### 1. Clone repository
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone https://github.com/RadyaI/flipplay-api.git
+cd flipplay-api
+```
 
-## Code of Conduct
+### 2. Install dependensi
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+```
 
-## Security Vulnerabilities
+### 3. Atur file `.env`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env
+```
 
-## License
+Pada Windows (PowerShell) perintah di atas dapat diganti dengan:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```powershell
+Copy-Item .env.example .env
+```
+
+Lalu sesuaikan konfigurasi basis data pada file `.env` (nilai bawaan `.env.example` masih SQLite, sedangkan project ini menggunakan MySQL):
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=flipplay_api
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Buat dulu database-nya di MySQL:
+
+```sql
+CREATE DATABASE flipplay_api;
+```
+
+### 4. Generate kunci aplikasi dan JWT
+
+```bash
+php artisan key:generate
+php artisan jwt:secret
+```
+
+Perintah kedua menambahkan `JWT_SECRET` ke file `.env`, yang wajib ada agar login JWT berfungsi.
+
+### 5. Jalankan migrasi dan seeder
+
+```bash
+php artisan migrate --seed
+php artisan db:seed --class=CreatorSeeder
+```
+
+Perintah pertama membuat tabel sekaligus mengisi data awal (2 pengguna biasa dan 5 media: 3 *series* dan 2 *movie*). Perintah kedua membuat akun `creator` — seeder ini terpisah dan **tidak** dijalankan otomatis oleh `DatabaseSeeder`.
+
+### 6. Jalankan server
+
+```bash
+php artisan storage:link
+php artisan serve
+```
+
+Backend berjalan di `http://127.0.0.1:8000`, dengan semua endpoint API berada di bawah awalan `/api` (contoh: `http://127.0.0.1:8000/api/media`). Perintah `storage:link` diperlukan agar thumbnail yang diunggah dapat diakses melalui URL.
+
+### 7. Jalankan frontend
+
+Clone dan jalankan repository [flipplay-fe](https://github.com/RadyaI/flipplay-fe), lalu arahkan konfigurasi URL API di frontend ke alamat backend di atas.
+
+## Akun Demo (Hasil Seeder)
+
+Akun berikut hanya untuk keperluan pengembangan/pengujian lokal:
+
+| Email | Password | Role |
+| --- | --- | --- |
+| `radya@gmail.com` | `111111` | user |
+| `Fulan@flipplay.test` | `password` | user |
+| `admin@gmail.com` | `111111` | creator |
+
+> Catatan: pengguna baru yang mendaftar lewat endpoint register selalu mendapat role `user`, dengan password minimal 8 karakter. Untuk membuat creator baru harus dilakukan langsung melalui basis data/*seeder*, bukan melalui register.
+
+## Autentikasi
+
+Endpoint yang terproteksi memerlukan token JWT pada header setiap request:
+
+```http
+Authorization: Bearer <token>
+```
+
+Token diperoleh dari response endpoint login. Akses ditolak dengan status `401` bila token tidak ada/tidak valid, dan `403` bila role pengguna tidak memiliki izin.
+
+## Daftar Endpoint
+
+### Publik (tanpa login)
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Mendaftarkan pengguna baru (body: `name`, `email`, `password` minimal 8 karakter) |
+| POST | `/api/auth/login` | Login dengan `email` dan `password`, menghasilkan token JWT |
+| GET | `/api/media` | Daftar media; mendukung query `?search=<judul>` dan `?page=<halaman>` |
+| GET | `/api/media/{id}` | Detail satu media |
+
+### Terproteksi (login sebagai user atau creator)
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/api/auth/me` | Melihat profil pengguna yang sedang login |
+| POST | `/api/auth/logout` | Logout / membatalkan token |
+| GET | `/api/users/{id}/collection` | Melihat koleksi media milik pengguna |
+| POST | `/api/users/{id}/collection` | Menambahkan media ke koleksi (body: `media_id`) |
+| DELETE | `/api/users/{id}/collection/{media_id}` | Menghapus media dari koleksi |
+| PATCH | `/api/users/{id}/collection/{media_id}` | Memperbarui progress menonton (body: `watched_episodes`, khusus *series*) |
+
+Koleksi hanya boleh diakses oleh pemiliknya sendiri, kecuali oleh pengguna creator.
+
+### Khusus creator
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/api/media` | Menambah media baru (mendukung upload thumbnail `multipart/form-data`) |
+| PATCH | `/api/media/{id}` | Mengubah data media |
+| DELETE | `/api/media/{id}` | Menghapus media (sekalian file thumbnail-nya) |
+| GET | `/api/users` | Daftar semua pengguna (10 item per halaman) |
+| GET | `/api/users/{id}` | Detail satu pengguna beserta koleksinya |
+| POST | `/api/users` | Membuat pengguna baru |
+| PATCH | `/api/users/{id}` | Mengubah data pengguna |
+| DELETE | `/api/users/{id}` | Menghapus pengguna |
+
+Aturan pengisian data media: `title` wajib dan unik, `type` hanya boleh `series` atau `movie`, `total_episodes` wajib diisi bila `series`, dan `duration_minutes` wajib diisi bila `movie`.
+
+### Contoh Penggunaan
+
+Login:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/auth/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "radya@gmail.com", "password": "111111"}'
+```
+
+Response-nya berisi `message`, data `user`, dan `token` yang kemudian dipakai pada header `Authorization` untuk memanggil endpoint terproteksi.
+
+Menambah media ke koleksi:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/users/1/collection \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"media_id": 1}'
+```
+
+## Struktur Database
+
+- **`users`** — `id`, `name`, `email`, `password`, `role` (default `user`; nilai lain: `creator`).
+- **`media`** — `id`, `title` (unik), `type` (`series`/`movie`), `genre`, `release_year`, `total_episodes` (hanya *series*, boleh kosong), `duration_minutes` (hanya *movie*, boleh kosong), `thumbnail_path`.
+- **`media_user`** — tabel penghubung many-to-many antara pengguna dan media, dengan kolom `watched_episodes` sebagai progress menonton. Satu media hanya boleh satu kali masuk ke koleksi pengguna yang sama.
+
+## Struktur Folder Penting
+
+```text
+app/Http/Controllers/   AuthController, MediaController, UserController
+app/Http/Requests/      Validasi request (register, login, media, user)
+app/Http/Resources/     Format response JSON (MediaResource, UserResource)
+app/Http/Middleware/    CheckRole — pembatas akses berdasarkan role
+app/Models/             Model User dan Media
+database/migrations/    Skema tabel users, media, dan media_user
+database/seeders/       Data awal pengguna/media dan akun creator
+routes/api.php          Seluruh definisi endpoint API
+config/cors.php         Pengaturan CORS untuk frontend
+```
+
+## Pengujian
+
+```bash
+php artisan test
+```
+
+> Catatan: untuk saat ini test yang tersedia masih test bawaan Laravel (`tests/Feature/ExampleTest.php` dan `tests/Unit/ExampleTest.php`).
+
+## Catatan Keamanan dan Batasan
+
+- Akun demo pada bagian di atas hanya berlaku untuk pengembangan lokal dan harus diganti sebelum dipakai sungguhan.
+- Konfigurasi CORS saat ini mengizinkan semua origin (`config/cors.php`) agar frontend dapat berjalan dari port mana pun; untuk produksi sebaiknya dibatasi ke origin frontend saja.
+- Halaman ini adalah dokumentasi tugas kuliah, bukan dokumentasi produksi.
+
+## Lisensi
+
+Framework Laravel berlisensi MIT.
